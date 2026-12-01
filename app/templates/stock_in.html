@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock-In Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #263445;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #198754;
+            color: white;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .success {
+            color: green;
+            margin: 12px 0;
+        }
+
+        .error {
+            color: red;
+            margin: 12px 0;
+        }
+
+        a {
+            color: #1769aa;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Stock-In Management</h1>
+
+    <p>Record incoming inventory and update available stock.</p>
+
+    <p>
+        <a href="{{ url_for('products.list_products') }}">
+            Product Management
+        </a>
+        |
+        <a href="{{ url_for('suppliers.list_suppliers') }}">
+            Supplier Management
+        </a>
+    </p>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <p class="{{ category }}">{{ message }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    <h2>Record Incoming Stock</h2>
+
+    <form action="{{ url_for('stock.add_stock') }}" method="POST">
+
+        <label>Select Product *</label>
+
+        <select name="product_id" required>
+            <option value="">-- Select a product --</option>
+
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.name }} ({{ product.sku }})
+                    - Current Stock: {{ product.quantity }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Incoming Quantity *</label>
+
+        <input
+            type="number"
+            name="quantity"
+            min="1"
+            step="1"
+            placeholder="Enter incoming quantity"
+            required
+        >
+
+        <label>Transaction Note</label>
+
+        <textarea
+            name="note"
+            rows="4"
+            placeholder="Example: New equipment received from purchase order"
+        ></textarea>
+
+        <button type="submit">Add Incoming Stock</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
