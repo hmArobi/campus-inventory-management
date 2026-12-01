@@ -38,7 +38,6 @@ def add_stock():
     quantity_input = request.form.get("quantity", "").strip()
     note = request.form.get("note", "").strip()
 
-    # Validate product ID
     try:
         product_id = int(product_id)
         if product_id <= 0:
@@ -47,7 +46,6 @@ def add_stock():
         flash("Please select a valid product.", "error")
         return redirect(url_for("stock.stock_in_page"))
 
-    # Validate quantity
     try:
         quantity = int(quantity_input)
         if quantity <= 0:
@@ -60,8 +58,6 @@ def add_stock():
 
     try:
         with connection.cursor() as cursor:
-
-            # Lock the selected product during this transaction
             cursor.execute(
                 """
                 SELECT id, quantity
@@ -79,7 +75,6 @@ def add_stock():
                 flash("Selected product does not exist.", "error")
                 return redirect(url_for("stock.stock_in_page"))
 
-            # Increase product quantity
             cursor.execute(
                 """
                 UPDATE products
@@ -89,7 +84,6 @@ def add_stock():
                 (quantity, product_id)
             )
 
-            # Record the stock-in transaction
             cursor.execute(
                 """
                 INSERT INTO stock_transactions
@@ -99,7 +93,6 @@ def add_stock():
                 (product_id, quantity, note or None)
             )
 
-        # Save both operations together
         connection.commit()
 
         new_quantity = product["quantity"] + quantity
@@ -117,8 +110,6 @@ def add_stock():
         connection.close()
 
     return redirect(url_for("stock.stock_in_page"))
-
-
 
 
 # Display the stock-out page
@@ -156,7 +147,6 @@ def add_stock_out():
     quantity_input = request.form.get("quantity", "").strip()
     note = request.form.get("note", "").strip()
 
-    # Validate product ID
     try:
         product_id = int(product_id)
 
@@ -167,7 +157,6 @@ def add_stock_out():
         flash("Please select a valid product.", "error")
         return redirect(url_for("stock.stock_out_page"))
 
-    # Validate quantity
     try:
         quantity = int(quantity_input)
 
@@ -182,8 +171,6 @@ def add_stock_out():
 
     try:
         with connection.cursor() as cursor:
-
-            # Lock the product during this transaction
             cursor.execute(
                 """
                 SELECT id, quantity
@@ -201,7 +188,6 @@ def add_stock_out():
                 flash("Selected product does not exist.", "error")
                 return redirect(url_for("stock.stock_out_page"))
 
-            # Prevent issuing more stock than available
             if quantity > product["quantity"]:
                 connection.rollback()
 
@@ -212,7 +198,6 @@ def add_stock_out():
 
                 return redirect(url_for("stock.stock_out_page"))
 
-            # Decrease product quantity
             cursor.execute(
                 """
                 UPDATE products
@@ -222,7 +207,6 @@ def add_stock_out():
                 (quantity, product_id)
             )
 
-            # Record stock-out transaction
             cursor.execute(
                 """
                 INSERT INTO stock_transactions
@@ -232,7 +216,6 @@ def add_stock_out():
                 (product_id, quantity, note or None)
             )
 
-        # Save both operations together
         connection.commit()
 
         new_quantity = product["quantity"] - quantity
@@ -250,3 +233,31 @@ def add_stock_out():
         connection.close()
 
     return redirect(url_for("stock.stock_out_page"))
+
+
+# Display products with low stock
+@stock_bp.route("/low-stock")
+def low_stock_page():
+
+    connection = get_db_connection()
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, name, sku, quantity, min_stock, unit
+                FROM products
+                WHERE quantity <= min_stock
+                ORDER BY quantity ASC
+                """
+            )
+
+            products = cursor.fetchall()
+
+        return render_template(
+            "low_stock.html",
+            products=products
+        )
+
+    finally:
+        connection.close()
