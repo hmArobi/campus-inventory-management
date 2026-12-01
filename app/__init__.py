@@ -8,8 +8,10 @@ def create_app():
 
     from app.routes.products import products_bp
     from app.routes.suppliers import suppliers_bp
+    from app.routes.stock import stock_bp
 
     app.register_blueprint(products_bp)
     app.register_blueprint(suppliers_bp)
+    app.register_blueprint(stock_bp)
 
     return app
