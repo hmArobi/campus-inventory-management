@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Low Stock Alerts</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f1f1;
+        }
+
+        .warning {
+            color: #b52a37;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 20px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 5px;
+        }
+
+        a {
+            display: inline-block;
+            margin: 20px 12px 0 0;
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Low Stock Alerts</h1>
+
+    <p>Products that have reached or fallen below their minimum stock level.</p>
+
+    {% if products %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Current Stock</th>
+                    <th>Minimum Stock</th>
+                    <th>Unit</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>{{ product.min_stock }}</td>
+                    <td>{{ product.unit or 'pcs' }}</td>
+                    <td class="warning">Low Stock</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <div class="empty">
+            No low-stock products found. Inventory levels are healthy!
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('products.list_products') }}">Products</a>
+    <a href="{{ url_for('stock.stock_in_page') }}">Stock In</a>
+    <a href="{{ url_for('stock.stock_out_page') }}">Stock Out</a>
+
+</div>
+
+</body>
+</html>

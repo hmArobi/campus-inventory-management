@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Out - Campus Inventory</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #263b5e;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 22px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            background: #b52a38;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .navigation {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .navigation a {
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        .navigation a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Stock Out</h1>
+    <p>Record products issued from the campus inventory.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('stock.add_stock_out') }}">
+
+        <label for="product_id">Select Product</label>
+
+        <select name="product_id" id="product_id" required>
+            <option value="">-- Choose a product --</option>
+
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.name }} (Available: {{ product.quantity }})
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="quantity">Quantity to Issue</label>
+
+        <input
+            type="number"
+            name="quantity"
+            id="quantity"
+            min="1"
+            required
+            placeholder="Enter quantity"
+        >
+
+        <label for="note">Note (Optional)</label>
+
+        <textarea
+            name="note"
+            id="note"
+            rows="3"
+            placeholder="Reason for issuing stock"
+        ></textarea>
+
+        <button type="submit">Issue Stock</button>
+
+    </form>
+
+    <div class="navigation">
+        <a href="{{ url_for('products.list_products') }}">Products</a>
+        <a href="{{ url_for('suppliers.list_suppliers') }}">Suppliers</a>
+        <a href="{{ url_for('stock.stock_in_page') }}">Stock In</a>
+        <a href="{{ url_for('stock.low_stock_page') }}">Low Stock Alert</a>
+    </div>
+
+</div>
+
+</body>
+</html>
