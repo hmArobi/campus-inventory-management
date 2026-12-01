@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Out - Campus Inventory</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            margin-top: 7px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 22px;
+            padding: 12px 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b52a37;
+        }
+
+        .message {
+            padding: 12px;
+            margin: 12px 0;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        a {
+            display: inline-block;
+            margin: 15px 12px 0 0;
+            color: #007bff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Stock Out</h1>
+    <p>Record equipment issued from the campus inventory.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('stock.add_stock_out') }}">
+
+        <label for="product_id">Select Product</label>
+
+        <select name="product_id" id="product_id" required>
+            <option value="">-- Choose a product --</option>
+
+            {% for product in products %}
+                <option value="{{ product.id }}">
+                    {{ product.name }} ({{ product.sku }})
+                    - Available: {{ product.quantity }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+        <label for="quantity">Issue Quantity</label>
+
+        <input
+            type="number"
+            id="quantity"
+            name="quantity"
+            min="1"
+            step="1"
+            required
+        >
+
+        <label for="note">Note (Optional)</label>
+
+        <textarea
+            id="note"
+            name="note"
+            rows="3"
+            placeholder="Example: Issued to Computer Lab 2"
+        ></textarea>
+
+        <button type="submit">Issue Stock</button>
+
+    </form>
+
+    <a href="{{ url_for('stock.stock_in_page') }}">Stock In</a>
+    <a href="{{ url_for('products.list_products') }}">Products</a>
+    <a href="{{ url_for('suppliers.list_suppliers') }}">Suppliers</a>
+
+</div>
+
+</body>
+</html>
