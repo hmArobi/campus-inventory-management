@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 import pymysql
 
 from app.db import get_db_connection
+from app.patterns.observer import notify_stock_changed
 
 
 stock_bp = Blueprint("stock", __name__)
@@ -60,7 +61,7 @@ def add_stock():
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id, quantity
+                SELECT id, name, quantity, min_stock
                 FROM products
                 WHERE id = %s
                 FOR UPDATE
@@ -96,6 +97,11 @@ def add_stock():
         connection.commit()
 
         new_quantity = product["quantity"] + quantity
+        product["quantity"] = new_quantity
+
+        # Observer pattern: notify observers after stock changes
+        for message in notify_stock_changed(product):
+            flash(message, "error")
 
         flash(
             f"Stock added successfully! New quantity: {new_quantity}",
@@ -173,7 +179,7 @@ def add_stock_out():
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT id, quantity
+                SELECT id, name, quantity, min_stock
                 FROM products
                 WHERE id = %s
                 FOR UPDATE
@@ -219,6 +225,11 @@ def add_stock_out():
         connection.commit()
 
         new_quantity = product["quantity"] - quantity
+        product["quantity"] = new_quantity
+
+        # Observer pattern: notify observers after stock changes
+        for message in notify_stock_changed(product):
+            flash(message, "error")
 
         flash(
             f"Stock issued successfully! Remaining quantity: {new_quantity}",
